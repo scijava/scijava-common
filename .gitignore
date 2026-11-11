@@ -12,3 +12,6 @@
 # IntelliJ #
 /*.iml
 /.idea/
+
+# Serena
+/.serena
