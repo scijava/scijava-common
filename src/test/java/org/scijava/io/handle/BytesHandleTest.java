@@ -29,9 +29,13 @@
 
 package org.scijava.io.handle;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
+import org.junit.Test;
 import org.scijava.io.location.BytesLocation;
 import org.scijava.io.location.Location;
 
@@ -52,6 +56,20 @@ public class BytesHandleTest extends DataHandleTest {
 		final ByteArrayOutputStream out = new ByteArrayOutputStream();
 		populateData(out);
 		return new BytesLocation(out.toByteArray());
+	}
+
+	@Test
+	public void testOverwriteUpdatesWrappedBytes() throws IOException {
+		final byte[] bytes = { 1, 2, 3, 4 };
+		final BytesLocation location = new BytesLocation(bytes);
+		try (final BytesHandle handle = new BytesHandle(location)) {
+			handle.seek(1);
+			handle.write(new byte[] { 7, 8 });
+
+			assertArrayEquals(new byte[] { 1, 7, 8, 4 }, bytes);
+			assertEquals(3, handle.offset());
+			assertEquals(4, handle.length());
+		}
 	}
 
 }

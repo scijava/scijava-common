@@ -29,7 +29,12 @@
 
 package org.scijava.io;
 
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
+
 import org.junit.Test;
+import org.scijava.util.ByteArray;
 
 /**
  * Tests {@link ByteArrayByteBank}
@@ -49,4 +54,31 @@ public class ByteArrayByteBankTest extends ByteBankTest {
 		ByteArrayByteBank bank = new ByteArrayByteBank(50);
 		bank.getByte(0);
 	}
+
+	@Test
+	public void testOverwriteWithinWrappedArray() {
+		final byte[] bytes = { 1, 2, 3, 4 };
+		final ByteArray buffer = new ByteArray(bytes);
+		final ByteBank bank = new ByteArrayByteBank(buffer);
+
+		bank.setBytes(1, new byte[] { 9, 8, 7 }, 1, 2);
+
+		assertSame(bytes, buffer.getArray());
+		assertArrayEquals(new byte[] { 1, 8, 7, 4 }, bytes);
+		assertEquals(4, buffer.size());
+		assertEquals(4, bank.size());
+	}
+
+	@Test
+	public void testOverwriteExtendsOnlyToWriteEnd() {
+		final ByteArray buffer = new ByteArray(new byte[] { 1, 2, 3, 4 });
+		final ByteBank bank = new ByteArrayByteBank(buffer);
+
+		bank.setBytes(3, new byte[] { 8, 9 }, 0, 2);
+
+		assertArrayEquals(new byte[] { 1, 2, 3, 8, 9 }, bank.toByteArray());
+		assertEquals(5, buffer.size());
+		assertEquals(5, bank.size());
+	}
+
 }
