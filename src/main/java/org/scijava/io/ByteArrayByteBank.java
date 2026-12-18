@@ -88,14 +88,15 @@ public class ByteArrayByteBank implements ByteBank {
 		final int offset, final int length)
 	{
 		// ensure we have space
-		checkWritePos(startpos, startpos + length);
-		final int neededCapacity = (int) (size + length);
-		buffer.ensureCapacity(neededCapacity);
+		final long writeEnd = startpos + length;
+		checkWritePos(startpos, writeEnd);
+		final int newSize = (int) Math.max(size, writeEnd);
+		buffer.ensureCapacity(newSize);
 
 		// copy the data
 		System.arraycopy(bytes, offset, buffer.getArray(), (int) startpos, length);
-		buffer.setSize(neededCapacity);
-		updateSize(startpos + length);
+		buffer.setSize(newSize);
+		updateSize(writeEnd);
 	}
 
 	@Override
